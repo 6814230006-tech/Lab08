@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon API</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐉 Pokemon API</h1>
+            <p>Manage your Pokemon collection</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="list">Pokemon List</button>
+            <button class="tab-btn" data-tab="create">Add Pokemon</button>
+        </nav>
+
+        <!-- Pokemon List Tab -->
+        <div id="list" class="tab-content active">
+            <div class="search-filters">
+                <input type="text" id="searchInput" placeholder="Search Pokemon by name..." class="search-input">
+                <select id="typeFilter" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="fire">Fire</option>
+                    <option value="water">Water</option>
+                    <option value="grass">Grass</option>
+                    <option value="electric">Electric</option>
+                    <option value="ice">Ice</option>
+                    <option value="fighting">Fighting</option>
+                    <option value="poison">Poison</option>
+                    <option value="ground">Ground</option>
+                    <option value="flying">Flying</option>
+                    <option value="psychic">Psychic</option>
+                    <option value="bug">Bug</option>
+                    <option value="rock">Rock</option>
+                    <option value="ghost">Ghost</option>
+                    <option value="dragon">Dragon</option>
+                    <option value="dark">Dark</option>
+                    <option value="steel">Steel</option>
+                    <option value="fairy">Fairy</option>
+                    <option value="normal">Normal</option>
+                </select>
+                <button id="refreshBtn" class="btn-primary">🔄 Refresh</button>
+            </div>
+
+            <div id="pokemonList" class="pokemon-grid">
+                <p class="loading">Loading...</p>
+            </div>
+
+            <div class="pagination">
+                <button id="prevBtn" class="btn-secondary">← Previous</button>
+                <span id="pageInfo"></span>
+                <button id="nextBtn" class="btn-secondary">Next →</button>
+            </div>
+        </div>
+
+        <!-- Create Pokemon Tab -->
+        <div id="create" class="tab-content">
+            <form id="createForm" class="form">
+                <h2>Add New Pokemon</h2>
+                
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="type">Type</label>
+                        <select id="type" required>
+                            <option value="">Select Type</option>
+                            <option value="fire">Fire</option>
+                            <option value="water">Water</option>
+                            <option value="grass">Grass</option>
+                            <option value="electric">Electric</option>
+                            <option value="ice">Ice</option>
+                            <option value="fighting">Fighting</option>
+                            <option value="poison">Poison</option>
+                            <option value="ground">Ground</option>
+                            <option value="flying">Flying</option>
+                            <option value="psychic">Psychic</option>
+                            <option value="bug">Bug</option>
+                            <option value="rock">Rock</option>
+                            <option value="ghost">Ghost</option>
+                            <option value="dragon">Dragon</option>
+                            <option value="dark">Dark</option>
+                            <option value="steel">Steel</option>
+                            <option value="fairy">Fairy</option>
+                            <option value="normal">Normal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="secondaryType">Secondary Type (Optional)</label>
+                        <select id="secondaryType">
+                            <option value="">None</option>
+                            <option value="fire">Fire</option>
+                            <option value="water">Water</option>
+                            <option value="grass">Grass</option>
+                            <option value="electric">Electric</option>
+                            <option value="ice">Ice</option>
+                            <option value="fighting">Fighting</option>
+                            <option value="poison">Poison</option>
+                            <option value="ground">Ground</option>
+                            <option value="flying">Flying</option>
+                            <option value="psychic">Psychic</option>
+                            <option value="bug">Bug</option>
+                            <option value="rock">Rock</option>
+                            <option value="ghost">Ghost</option>
+                            <option value="dragon">Dragon</option>
+                            <option value="dark">Dark</option>
+                            <option value="steel">Steel</option>
+                            <option value="fairy">Fairy</option>
+                            <option value="normal">Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hp">HP</label>
+                        <input type="number" id="hp" min="1" max="255" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="attack">Attack</label>
+                        <input type="number" id="attack" min="1" max="255" value="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="defense">Defense</label>
+                        <input type="number" id="defense" min="1" max="255" value="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="speed">Speed</label>
+                        <input type="number" id="speed" min="1" max="255" value="50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <textarea id="description" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-large">✨ Add Pokemon</button>
+                <div id="messageBox" class="message-box"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <form id="editForm" class="form">
+                <h2>Edit Pokemon</h2>
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label for="editName">Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editType">Type</label>
+                        <select id="editType" required>
+                            <option value="fire">Fire</option>
+                            <option value="water">Water</option>
+                            <option value="grass">Grass</option>
+                            <option value="electric">Electric</option>
+                            <option value="ice">Ice</option>
+                            <option value="fighting">Fighting</option>
+                            <option value="poison">Poison</option>
+                            <option value="ground">Ground</option>
+                            <option value="flying">Flying</option>
+                            <option value="psychic">Psychic</option>
+                            <option value="bug">Bug</option>
+                            <option value="rock">Rock</option>
+                            <option value="ghost">Ghost</option>
+                            <option value="dragon">Dragon</option>
+                            <option value="dark">Dark</option>
+                            <option value="steel">Steel</option>
+                            <option value="fairy">Fairy</option>
+                            <option value="normal">Normal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editSecondaryType">Secondary Type (Optional)</label>
+                        <select id="editSecondaryType">
+                            <option value="">None</option>
+                            <option value="fire">Fire</option>
+                            <option value="water">Water</option>
+                            <option value="grass">Grass</option>
+                            <option value="electric">Electric</option>
+                            <option value="ice">Ice</option>
+                            <option value="fighting">Fighting</option>
+                            <option value="poison">Poison</option>
+                            <option value="ground">Ground</option>
+                            <option value="flying">Flying</option>
+                            <option value="psychic">Psychic</option>
+                            <option value="bug">Bug</option>
+                            <option value="rock">Rock</option>
+                            <option value="ghost">Ghost</option>
+                            <option value="dragon">Dragon</option>
+                            <option value="dark">Dark</option>
+                            <option value="steel">Steel</option>
+                            <option value="fairy">Fairy</option>
+                            <option value="normal">Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editHp">HP</label>
+                        <input type="number" id="editHp" min="1" max="255" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editAttack">Attack</label>
+                        <input type="number" id="editAttack" min="1" max="255">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editDefense">Defense</label>
+                        <input type="number" id="editDefense" min="1" max="255">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editSpeed">Speed</label>
+                        <input type="number" id="editSpeed" min="1" max="255">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Description (Optional)</label>
+                    <textarea id="editDescription" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary btn-large">💾 Update Pokemon</button>
+                <div id="editMessageBox" class="message-box"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
